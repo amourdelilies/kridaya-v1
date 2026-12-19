@@ -136,15 +136,9 @@ function hd(r){
   $('#sb').innerHTML = '';
   return;
 }
- const T=e?[['dashboard','Dashboard','dashboard'],['onboarding','Profil','user'],['direktori','Cari Sponsor','search'],['matching','Matching','layers'],['workspace','Workspace','brief'],['riwayat','Riwayat','clock']]:[['dashboard','Dashboard','dashboard'],['onboarding','Profil','user'],['direktori','Cari Event','search'],['proposal','Proposal','inbox'],['workspace','Kerja Sama','brief'],['riwayat','Riwayat','clock']];
+const T=e?[['dashboard','Dashboard','dashboard'],['onboarding','Profil','user'],['direktori','Cari Sponsor','search'],['matching','Matching','layers'],['workspace','Workspace','brief'],['riwayat','Riwayat','clock']]:[['dashboard','Dashboard','dashboard'],['onboarding','Profil','user'],['direktori','Cari Event','search'],['proposal','Proposal','inbox'],['workspace','Kerja Sama','brief'],['riwayat','Riwayat','clock']];
  const nt=notifs();$('#hd').innerHTML=`<span class="bw"><button class="bell" data-a="bell" aria-label="Notifikasi" title="Notifikasi">${svg('bell')}${nt.length?`<em class="bd2">${nt.length}</em>`:''}</button><div class="pop" id="pop" hidden>${nt.length?nt.map(x=>`<a href="${x.h}">${x.t}</a>`).join(''):'<small>Tidak ada notifikasi baru.</small>'}</div></span><form data-f="gs"><input id="gs" placeholder="Cari ${e?'sponsor':'event'}…"><kbd>Ctrl K</kbd></form>`;
- $('#sb').innerHTML=`<a class="sb-lg" href="index.html">
-    <img src="assets/logo kridaya.png" alt="KriDaya">
-</a>
- 
- <nav>${T.map(([k,l,i])=>`<a href="#/${k}" class="${r==k?'on':''}">${svg(i)}<span>${l}</span>${k=='proposal'&&nb?`<em>${nb}</em>`:''}</a>`).join('')}</nav>
- 
- <div class="sb-b">${q===null?'<div class="sb-q"><small>Paket</small><b>Premium</b><a href="#/paket">Kelola paket</a></div>':`<div class="sb-q"><small>Kuota pitch bulan ini</small><b>${S.used}/${QUOTA}</b><span class="thin"><i style="width:${S.used*100/QUOTA}%"></i></span><a href="#/paket">Lihat paket</a></div>`}<div class="sb-u"><div><b>${esc(S.user.name)}</b><small>${e?'Pihak Event':'Pihak Sponsor'}</small></div><button data-a="out" title="Keluar" aria-label="Keluar">${svg('out')}</button></div></div>`}
+$('#sb').innerHTML=`<a class="sb-lg" href="index.html">KriDaya</a><nav>${T.map(([k,l,i])=>`<a href="#/${k}" class="${r==k?'on':''}">${svg(i)}<span>${l}</span>${k=='proposal'&&nb?`<em>${nb}</em>`:''}</a>`).join('')}</nav><div class="sb-b">${q===null?'<div class="sb-q"><small>Paket</small><b>Premium</b><a href="#/paket">Kelola paket</a></div>':`<div class="sb-q"><small>Kuota pitch bulan ini</small><b>${S.used}/${QUOTA}</b><span class="thin"><i style="width:${S.used*100/QUOTA}%"></i></span><a href="#/paket">Lihat paket</a></div>`}<div class="sb-u"><div><b>${esc(S.user.name)}</b><small>${e?'Pihak Event':'Pihak Sponsor'}</small></div><button data-a="out" title="Keluar" aria-label="Keluar">${svg('out')}</button></div></div>`}
 function route(){
  const[r,id]=(location.hash.slice(2)||'masuk').split('/');
  if(r=='verifikasi'){hd(r);$('#app').innerHTML=V_ver(decodeURIComponent(id||''));vfx(decodeURIComponent(id||''));return}
@@ -152,11 +146,11 @@ function route(){
  if(!S.user&&!['masuk','daftar'].includes(r))return go('/masuk');
  if(r=='daftar'&&!['event','sponsor'].includes(id))return go('/masuk');
  if(S.user&&r=='daftar'&&S.user.role==id)return go(S.user.profile?'/dashboard':'/onboarding');
- if(r=='proposal'&&S.user&&isEv())return go('/dashboard');
+ if(r=='proposal'&&S.user&&isEv())return go('/dashboard'); 
  if(S.user&&S.user.role=='admin')return go('/admin');
  if(S.user&&r=='masuk')return go(S.user.profile?'/dashboard':'/onboarding');
  if(S.user&&!S.user.profile&&!['onboarding','daftar'].includes(r))return go('/onboarding');
- if(S.user&&S.user.profile&&!S.ok&&!['onboarding','dashboard','daftar'].includes(r)){toast('Menunggu verifikasi admin');return go('/dashboard')}
+ if(S.user&&S.user.profile&&!['onboarding','dashboard','daftar'].includes(r)&&!S.ok){toast('Menunggu verifikasi admin');return go('/dashboard')}
  $('#app').innerHTML={masuk:V_auth,daftar:()=>V_reg(id),paket:V_paket,riwayat:V_riw,proposal:V_prop,dashboard:V_home,onboarding:()=>S.user&&(S.user.profile&&S.user.profile.status!='rejected'?V_prof():V_onb()),direktori:V_dir,matching:V_match,workspace:()=>V_work(id)}[r]?.()||'';
  hd(r);$$('.otp input').forEach((i,k,a)=>i.addEventListener('input',()=>i.value&&a[k+1]?.focus()));
  if(r=='onboarding'&&$('#onb')){obInit();pct()}if($('#rs'))rsTick(45);if(r=='dashboard')dashFx();const c=$('#chat');if(c)c.scrollTop=1e9}
@@ -258,11 +252,20 @@ function dp(){
  const tdp=`<section class="pnl"><div class="ph"><h3>Perlu tindakanmu</h3><span class="ct">${todo.length}</span></div>${todo.join('')||'<p class="mut" style="margin:8px 0 0">Tidak ada yang menunggu.</p>'}</section>`;
  return{e,m,P,ds,ac,inc,out,dn,end,q,vf,val,head,strip,tdp,tl,rec,drow,nx,prog}}
 Object.assign(IC,{dashboard:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/>',brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'});
+
+// const STATIC_AVATAR = 'assets/logo_kridaya.png';
+
 const logoUrl=l=>l?API.replace(/\/api$/,'')+'/storage/'+l:'';
-function pbox(full){const m=S.user.profile||{},e=isEv(),ok=S.ok,lg=logoUrl(m.logo),
- rows=e?[['Kategori',m.c],['Lokasi',m.l],['Badan penaung',m.b],['Dana dibutuhkan',Rp(+m.bmax||0)],['WhatsApp',m.w]]:[['Kategori',m.c],['Lokasi',m.l],['Berdiri',m.y],['Rentang dana',rng([+m.bmin||0,+m.bmax||0])],['WhatsApp',m.w]];
- return`<aside class="pb"><div class="pb-lg">${lg?`<img src="${esc(lg)}" alt="Logo">`:'<span class="pb-ph"></span>'}</div><h3>${esc(m.n)}</h3><span class="pb-st ${ok?'ok':''}">${ok?'Terverifikasi':m.status=='rejected'?'Ditolak':'Menunggu verifikasi'}</span><dl>${rows.filter(r=>r[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${full?`<label class="pb-up" for="lg">${lg?'Ganti logo':'Unggah logo'}</label><input id="lg" type="file" accept="image/png,image/jpeg,image/webp" hidden>`:'<a class="pb-lk" href="#/onboarding">Lihat profil</a>'}</aside>`}
-function V_prof(){const m=S.user.profile,e=isEv(),DL={izin:e?'Surat izin kegiatan':'Surat izin usaha',panitia:'Susunan kepanitiaan',rab:'RAB',proposal:'Proposal sponsorship',dok:'Dokumentasi kegiatan',nib:'Dokumen NIB'},
+function pbox(full) {
+  const m = S.user.profile || {}, e = isEv(), ok = S.ok,
+    lg = logoUrl(m.logo) || encodeURI(STATIC_AVATAR),
+    rows = e
+      ? [['Kategori', m.c], ['Lokasi', m.l], ['Badan penaung', m.b], ['Dana dibutuhkan', Rp(+m.bmax || 0)], ['WhatsApp', m.w]]
+      : [['Kategori', m.c], ['Lokasi', m.l], ['Berdiri', m.y], ['Rentang dana', rng([+m.bmin || 0, +m.bmax || 0])], ['WhatsApp', m.w]];
+  return `<aside class="pb"><div class="pb-lg"><img src="${esc(lg)}" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.src='${esc(encodeURI(STATIC_AVATAR))}'"></div><h3>${esc(m.n)}</h3><span class="pb-st ${ok ? 'ok' : ''}">${ok ? 'Terverifikasi' : m.status == 'rejected' ? 'Ditolak' : 'Menunggu verifikasi'}</span><dl>${rows.filter(r => r[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${full ? `<label class="pb-up" for="lg">${m.logo ? 'Ganti logo' : 'Unggah logo'}</label><input id="lg" type="file" accept="image/png,image/jpeg,image/webp" hidden>` : '<a class="pb-lk" href="#/onboarding">Lihat profil</a>'}</aside>`;
+}
+
+ function V_prof(){const m=S.user.profile,e=isEv(),DL={izin:e?'Surat izin kegiatan':'Surat izin usaha',panitia:'Susunan kepanitiaan',rab:'RAB',proposal:'Proposal sponsorship',dok:'Dokumentasi kegiatan',nib:'Dokumen NIB'},
  kv=[['Email',m.m],['WhatsApp',m.w],['Media sosial',m.s]].filter(r=>r[1]);
  return`<div class="dsh"><header class="dhd"><div><h1 class="pt">Profil</h1><p class="sub">Data ${e?'event':'usaha'} dan dokumen legal yang sudah kamu kirim.</p></div><div class="dact"><button class="btn solid" data-a="pedit">Edit profil</button></div></header>
  <div class="g2">${pbox(true)}<div class="stk2"><section class="pnl"><div class="ph"><h3>Deskripsi</h3></div><p style="margin:6px 0 10px">${esc(m.d)}</p>${chips(m.t||[])}${(m.want||[]).length?`<p class="mut" style="margin:12px 0 4px;font-size:13px">${e?'Mencari sponsor':'Ingin mendukung'}</p>${chips(m.want)}`:''}</section>
@@ -343,12 +346,17 @@ function notifs(){if(!S.user||S.user.role=='admin')return[];const e=isEv(),me=e?
  return out}
 const fsteps=()=>{const m=S.user.profile||{},e=isEv(),it=[['Unggah logo',!!m.logo],[e?'Pilih kategori sponsor yang dicari':'Pilih kategori event yang ingin didukung',(m.want||[]).length>0],[e?'Coba matching pertamamu':'Cari event untuk didukung',false],['Kirim minat pertama',S.deals.length>0]],cur=it.findIndex(x=>!x[1]),h=['#/profil','#/onboarding',e?'#/matching':'#/direktori',e?'#/matching':'#/direktori'];
  return`<section class="pnl"><div class="ph"><h3>Mulai dari sini</h3><span class="ct">${it.filter(x=>x[1]).length}/${it.length}</span></div><ol class="ms">${it.map(([t,v],i)=>`<li class="${v?'d':i==cur?'c':''}"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></i><div><a href="${h[i]}" style="text-decoration:none"><b>${t}</b></a></div></li>`).join('')}</ol></section>`};
+
 function editForm(){const m=S.user.profile,e=isEv(),W=e?['F&B','Fashion','Teknologi','Jasa','Kecantikan']:['Webinar','Lomba','Seminar','Lainnya'],
+
  chk=(n,a,sel)=>`<div class="opts">${a.map(x=>`<label class="opt"><input type="checkbox" name="${n}" value="${x}" ${(sel||[]).includes(x)?'checked':''}>${x}</label>`).join('')}</div>`;
  return`<h2 style="margin:0 0 4px">Edit profil</h2><p class="mut" style="margin:0 0 6px">Nama, kategori, lokasi, NIB, dan dokumen legal sudah diverifikasi sehingga tidak bisa diubah di sini.</p>
  <form data-f="pedit"><label>Deskripsi</label><textarea name="d" rows="4" required>${esc(m.d)}</textarea><label>Bentuk dukungan ${e?'yang diterima':'yang ditawarkan'}</label>${chk('t',TYPES,m.t)}<label>${e?'Kategori sponsor yang dicari':'Kategori event yang ingin didukung'}</label>${chk('want',W,m.want)}
+
  ${e?`<label>Badan penaung</label><input name="b" value="${esc(m.b)}"><label>Dana yang dibutuhkan (Rp)</label><input name="bmax" type="number" min="0" value="${esc(m.bmax)}">`:`<div class="two"><div><label>Dana minimal (Rp)</label><input name="bmin" type="number" min="0" value="${esc(m.bmin)}"></div><div><label>Dana maksimal (Rp)</label><input name="bmax" type="number" min="0" value="${esc(m.bmax)}"></div></div>`}
+
  <label>Email</label><input name="m" type="email" value="${esc(m.m)}"><label>WhatsApp</label><input name="w" value="${esc(m.w)}"><label>Media sosial</label><input name="s" value="${esc(m.s)}"><div class="row" style="margin-top:18px"><button type="button" class="btn ghost" onclick="$('#dlg').close()">Batal</button><button class="btn">Simpan</button></div></form>`}
+
 Object.assign(A,{
  obn:()=>{if(obCheck(obs))obShow(obs+1)},obb:()=>obShow(obs-1),obg:e=>{const n=+e.dataset.n;if(n<obs)obShow(n);else if(n==obs+1&&obCheck(obs))obShow(n)},
  pedit:()=>{const d=$('#dlg');d.className='big';d.innerHTML=editForm();d.showModal()},

@@ -1,9 +1,12 @@
 /* Lapisan API: menimpa data mock di app.js dengan data dari Laravel. Muat SETELAH app.js. */
-const API='http://'+(location.hostname||'localhost')+':8000/api',files={};
+const API='https://kridaya-v1-forked-production.up.railway.app/api',files={};
 const api=async(p,{method='GET',body}={})=>{const fm=body instanceof FormData,
  r=await fetch(API+p,{method,body:fm?body:body&&JSON.stringify(body),headers:{Accept:'application/json',...(body&&!fm?{'Content-Type':'application/json'}:{}),...(localStorage.kdt?{Authorization:'Bearer '+localStorage.kdt}:{})}});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||'Error '+r.status);return j};
-const nP=(p,own)=>{const x=p.extra||{};return{id:p.user_id,n:p.name,c:p.category,l:p.location,d:p.description,t:p.types||[],sla:24,want:x.want||[],rating:p.rating_avg,rc:p.rating_count||0,logo:x.logo,status:p.status,note:p.note,y:x.y,nib:x.nib,m:x.m,w:x.w,s:x.s,bmin:x.bmin,bmax:x.bmax,b:own&&S.user.role=='event'?x.badan:[+x.bmin||0,+x.bmax||0]}};
+
+const STATIC_AVATAR = encodeURI('assets/logo_kridaya.png'); // ganti dengan path foto statis Anda
+const nP=(p,own)=>{const x=p.extra||{};return{id:p.user_id,n:p.name,c:p.category,l:p.location,d:p.description,t:p.types||[],sla:24,want:x.want||[],rating:p.rating_avg,rc:p.rating_count||0,logo:x.logo||STATIC_AVATAR,status:p.status,note:p.note,y:x.y,nib:x.nib,m:x.m,w:x.w,s:x.s,bmin:x.bmin,bmax:x.bmax,b:own&&S.user.role=='event'?x.badan:[+x.bmin||0,+x.bmax||0]}};
+
 const nD=d=>{const me=S.user.id,ev=d.event_user_id==me;return{id:d.id,pid:ev?d.sponsor_user_id:d.event_user_id,dir:d.initiator_id==me?'out':'in',st:d.status,ct:Date.parse(d.created_at),up:Date.parse(d.updated_at),mt:d.mou_at?Date.parse(d.mou_at):0,se:d.event_signed_at?Date.parse(d.event_signed_at):0,ss:d.sponsor_signed_at?Date.parse(d.sponsor_signed_at):0,en:d.ended_at?Date.parse(d.ended_at):0,
  at:d.deadline_at?Date.parse(d.deadline_at)-12096e5:Date.parse(d.created_at),mou:!!d.mou_at,ce:d.event_sign_code,cs:d.sponsor_sign_code,pitch:d.pitch||'',pd:d.partner_docs||[],rm:d.review_mine||null,rt:d.review_theirs||null,sg:{e:!!d.event_signed_at,s:!!d.sponsor_signed_at},
  msgs:d.messages.map(m=>({t:m.body,me:m.user_id==me,at:Date.parse(m.created_at),f:m.file_name,mid:m.id})),fl:d.fulfillments.map(f=>({id:f.id,k:f.kind=='material'?'sp':'ev',n:f.title,n2:f.note,v:+f.value,fn:f.file_name,ok:!!f.verified_at,at:Date.parse(f.created_at),vt:f.verified_at?Date.parse(f.verified_at):0}))}};
@@ -37,7 +40,33 @@ document.addEventListener('submit',e=>{const f=e.target.dataset.f,t=e.target,v=O
  if(f=='auth')api('/auth/otp',{method:'POST',body:{identifier:v.id,name:v.name,role:v.role}}).then(()=>{pend={id:v.id,name:v.name,role:v.role};step=1;route()}).catch(x=>toast(x.message));
  if(f=='msg'){const fl=t.fl?.files?.[0];if(fl&&fl.size>5*1024*1024)return toast('Lampiran maksimal 5 MB');if(!(v.t||'').trim()&&!fl)return;const o=new FormData();o.append('body',v.t||'');if(fl)o.append('file',fl);run(()=>api(`/deals/${did}/messages`,{method:'POST',body:o}))}
  if(f=='file'&&v.n){const o=new FormData();o.append('title',v.n);o.append('note',v.n2||'');o.append('value',v.v||0);if(t.fn.files[0])o.append('file',t.fn.files[0]);run(()=>api(`/deals/${did}/fulfillments`,{method:'POST',body:o}))}},true);
-const _route=route;route=function(){const a=location.hash.startsWith('#/admin')&&S.user?.role=='admin';document.body.classList.toggle('is-adm',a);return a?admin():_route()};
+
+
+const setStaticProfileAvatar = () => {
+  const h = location.hash || '';
+  if (!h.startsWith('#/onboarding') && !h.startsWith('#/profil')) return;
+  const el = document.querySelector('.pf-av, .pf-avatar, .profile-av, .profile-avatar, .av, [class*="avatar"]');
+  if (!el) return;
+  if (el.tagName === 'IMG') {
+    el.src = STATIC_AVATAR;
+    el.style.objectFit = 'cover';
+    return;
+  }
+  if (!el.querySelector('img')) {
+    el.innerHTML = `<img src="${STATIC_AVATAR}" alt="Foto profil" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">`;
+  }
+};
+
+const _prevRoute = route;
+route = function () {
+  const a = location.hash.startsWith('#/admin') && S.user?.role == 'admin';
+  document.body.classList.toggle('is-adm', a);
+  const res = a ? admin() : _prevRoute();
+  setTimeout(setStaticProfileAvatar, 0);
+  return res;
+};
+
+
 removeEventListener('hashchange',_route);addEventListener('hashchange',route);
 addEventListener('focus',async()=>{if(!S.user||S.user.role=='admin'||$('#dlg').open||($('#onb')&&!S.user.profile)||document.activeElement.matches('input,textarea,select'))return;try{await sync();route()}catch{}});
 (async()=>{if(localStorage.kdt){try{await sync();if(S.user.role=='admin')location.hash='/admin'}catch{localStorage.removeItem('kdt');S.user=null}}route()})();
